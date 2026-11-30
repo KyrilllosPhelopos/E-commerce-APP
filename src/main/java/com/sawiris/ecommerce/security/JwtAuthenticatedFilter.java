@@ -1,5 +1,8 @@
 package com.sawiris.ecommerce.security;
 
+import io.jsonwebtoken.JwtException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
 import java.io.IOException;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,25 +54,28 @@ public class JwtAuthenticatedFilter extends OncePerRequestFilter {
 
 
 		jwt = authHeader.substring(7);
-		userEmail = jwtService.extractUsername(jwt);
-		if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-			UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
+		try {
+			userEmail = jwtService.extractUsername(jwt);
+			if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+				UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
 
-			if(jwtService.isTokenValid(jwt, userDetails))
-			{
-				UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-						userDetails,
-						null,
-						userDetails.getAuthorities()
-						);
-				authToken.setDetails( new WebAuthenticationDetailsSource().buildDetails(request) );
-				SecurityContextHolder.getContext().setAuthentication(authToken);
-
-				filterChain.doFilter(request, response);
-
+				if (jwtService.isTokenValid(jwt, userDetails)) {
+					UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+							userDetails,
+							null,
+							userDetails.getAuthorities());
+					authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+					SecurityContextHolder.getContext().setAuthentication(authToken);
+				}
 			}
+		} catch (JwtException | IllegalArgumentException | UsernameNotFoundException ex) {
+			// Malformed, expired or forged token (or deleted user): continue unauthenticated,
+			// so Spring Security rejects the request instead of returning a 500.
+			SecurityContextHolder.clearContext();
 		}
 
+		// Always continue the chain; previously an invalid token produced an empty 200 response.
+		filterChain.doFilter(request, response);
 	}
 
 }

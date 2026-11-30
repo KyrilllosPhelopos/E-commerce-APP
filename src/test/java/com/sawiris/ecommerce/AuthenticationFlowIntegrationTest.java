@@ -35,6 +35,12 @@ class AuthenticationFlowIntegrationTest extends AbstractIntegrationTest {
 	}
 
 	@Test
+	void requestWithInvalidTokenIsRejected() throws Exception {
+		mockMvc.perform(get("/api/brands").header("Authorization", "Bearer not-a-real-token"))
+				.andExpect(status().is4xxClientError());
+	}
+
+	@Test
 	void registeredUserCanLogInAndCallProtectedEndpoint() throws Exception {
 		Map<String, Object> register = Map.of(
 				"firstname", "Jane",

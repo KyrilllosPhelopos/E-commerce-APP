@@ -1,0 +1,4 @@
+security:
+  jwt:
+    # Test-only key (not used anywhere else)
+    secret: dGVzdC1vbmx5LWtleS1mb3ItdW5pdC10ZXN0cy0zMi1ieXRlcyEhIQ==

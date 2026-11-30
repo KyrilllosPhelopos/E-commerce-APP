@@ -1,14 +1,27 @@
 spring:
   datasource:
-    url: <jdbc:postgresql://connection string>
-    username: <your username>
-    password: <yourPassword>
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ecommerce}
+    username: ${DB_USERNAME:ecommerce}
+    password: ${DB_PASSWORD:ecommerce}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: update #create-drop
-    show-sql: true
+      ddl-auto: update
+    show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
+
+# JWT_SECRET must be a Base64-encoded key of at least 256 bits.
+# Generate one with:  openssl rand -base64 32
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}           # 24 hours
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

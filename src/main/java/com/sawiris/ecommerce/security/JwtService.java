@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +20,14 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
-	private static final String secretKey = "c9d52cf9d822a9f14655db8f5023cec58a23f798c151b41262614b67e96fc1be";
+	@Value("${security.jwt.secret}")
+	private String secretKey;
+
+	@Value("${security.jwt.expiration-ms:86400000}")
+	private long expirationMs;
+
+	@Value("${security.jwt.refresh-expiration-ms:604800000}")
+	private long refreshExpirationMs;
 
 	String extractUsername(String token)
 	{
@@ -78,13 +86,13 @@ public class JwtService {
 		      Map<String, Object> extraClaims,
 		      UserDetails userDetails
 		  ) {
-		    return buildToken(extraClaims, userDetails, System.currentTimeMillis() +  (24 * 60 * 60 * 1000));
+		    return buildToken(extraClaims, userDetails, expirationMs);
 		  }
 
 		  public String generateRefreshToken(
 		      UserDetails userDetails
 		  ) {
-		    return buildToken(new HashMap<>(), userDetails, System.currentTimeMillis() +  (24 * 60 * 60 * 1000));
+		    return buildToken(new HashMap<>(), userDetails, refreshExpirationMs);
 		  }
 
 

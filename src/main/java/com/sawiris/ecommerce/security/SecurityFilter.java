@@ -28,7 +28,7 @@ public class SecurityFilter {
 		http
 			.csrf().disable()
 			.authorizeHttpRequests()
-			.requestMatchers("/api/auth/**" , "/swagger-ui/**" , "swagger-ui.html" , "v3/api-docs/**")
+			.requestMatchers("/api/auth/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/actuator/health")
 			.permitAll()
 			.anyRequest()
 			.authenticated()
